@@ -4,9 +4,9 @@ import portrait from "@/assets/portrait_clean.png.asset.json";
 import aiVideo from "@/assets/ai-systems.mp4.asset.json";
 
 const SOCIAL_LINKS = [
-  { label: "Google Scholar", href: "#" },
-  { label: "GitHub", href: "#" },
-  { label: "LinkedIn", href: "#" },
+  { label: "Google Scholar", href: "https://scholar.google.com/citations?user=J05bU5YAAAAJ&hl=en" },
+  { label: "GitHub", href: "https://github.com/gauravkumar62024" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/gaurav-kumar-31b2b3162/" },
   { label: "X / Twitter", href: "#" },
 ];
 
@@ -54,7 +54,7 @@ function IstClock() {
 
 function Index() {
   return (
-    <main className="relative min-h-screen overflow-hidden bg-background pb-[440px] text-foreground lg:pb-0">
+    <main className="relative min-h-screen overflow-hidden bg-background pb-[480px] text-foreground lg:pb-0">
       {/* column guides */}
       <div className="pointer-events-none absolute inset-y-0 left-[26%] hidden w-px bg-border lg:block" />
       <div className="pointer-events-none absolute inset-y-0 left-[74%] hidden w-px bg-border lg:block" />
@@ -64,7 +64,7 @@ function Index() {
         alt="Portrait of Gaurav Kumar"
         width={740}
         height={918}
-        className="absolute bottom-0 left-1/2 h-[440px] w-auto max-w-none -translate-x-1/2 object-contain mix-blend-multiply lg:h-[95vh]"
+        className="absolute bottom-0 left-1/2 h-[480px] w-auto max-w-none -translate-x-1/2 object-contain mix-blend-multiply lg:h-[100vh]"
       />
 
       <div className="relative z-10 mx-auto grid min-h-screen max-w-[1600px] grid-cols-1 px-6 pt-4 lg:grid-cols-[26%_48%_26%] lg:px-[12%] xl:px-0 xl:pl-[12%] xl:pr-6">
@@ -85,9 +85,11 @@ function Index() {
           </nav>
         </div>
 
-        <div className="hidden flex-col items-center gap-2 font-mono text-sm uppercase lg:flex">
-          <IstClock />
-          <span className="text-center">PhD Researcher // AI, NLP &amp; Graph Reasoning</span>
+        <div className="mt-8 flex items-start justify-between gap-4 font-mono text-xs uppercase lg:mt-0 lg:px-2">
+          <div className="shrink-0 pt-1"><IstClock /></div>
+          <span className="text-right leading-relaxed">
+            PhD Researcher //<br />AI, NLP &amp; Graph Reasoning
+          </span>
         </div>
 
         <div className="mt-8 flex flex-col lg:mt-0">
