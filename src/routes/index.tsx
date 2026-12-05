@@ -1,18 +1,56 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import portrait from "@/assets/portrait_clean.png.asset.json";
+import gnnDiagram from "@/assets/factcheck-gnn.png.asset.json";
 
-const SHOWREEL_URL =
-  "https://media.istockphoto.com/id/2291883427/video/artificial-intelligence-computer-systems-to-learn-reason-solve-problems-and-make-decisions.mp4?s=mp4-640x640-is&k=20&c=-B60rOzTUGrrbjxs253YPgmFykGsn5je0qywA2x6Gk4=";
+const SOCIAL_LINKS = [
+  { label: "Google Scholar", href: "#" },
+  { label: "GitHub", href: "#" },
+  { label: "LinkedIn", href: "#" },
+  { label: "X / Twitter", href: "#" },
+];
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "El Dominico — Visual Storytelling" },
-      { name: "description", content: "Films for brands, artists, and founders who care how their story is felt." },
+      { title: "Gaurav Kumar — Engineering Truthful Artificial Intelligence" },
+      {
+        name: "description",
+        content:
+          "PhD researcher in AI, NLP, and graph reasoning, building systems that make models provably truthful.",
+      },
+      { property: "og:title", content: "Gaurav Kumar — Engineering Truthful Artificial Intelligence" },
+      {
+        property: "og:description",
+        content:
+          "PhD researcher in AI, NLP, and graph reasoning, building systems that make models provably truthful.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Index,
 });
+
+function IstClock() {
+  const [time, setTime] = useState("");
+
+  useEffect(() => {
+    const format = () =>
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: "Asia/Kolkata",
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true,
+      }).format(new Date());
+
+    setTime(format());
+    const id = window.setInterval(() => setTime(format()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return <span>{time ? `${time} IST` : "\u00A0"}</span>;
+}
 
 function Index() {
   return (
@@ -23,7 +61,7 @@ function Index() {
 
       <img
         src={portrait.url}
-        alt="Portrait of El Dominico"
+        alt="Portrait of Gaurav Kumar"
         width={740}
         height={918}
         className="absolute bottom-0 left-1/2 h-[95vh] w-auto max-w-none -translate-x-1/2 object-contain mix-blend-multiply"
@@ -35,32 +73,56 @@ function Index() {
             Engineering<br />truthful<br />artificial<br />intelligence.
           </h1>
           <nav className="flex flex-col gap-4 font-mono text-sm uppercase">
-            {["Instagram", "YouTube", "LinkedIn"].map((s) => (
-              <a key={s} href="#" className="w-fit transition-opacity hover:opacity-50">{s}</a>
+            {SOCIAL_LINKS.map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                className="w-fit transition-opacity hover:opacity-50"
+              >
+                {link.label}
+              </a>
             ))}
           </nav>
         </div>
 
-        <div className="hidden justify-center gap-20 font-mono text-sm uppercase lg:flex">
-          <span>4:57 PM</span>
-          <span>2919 Manchaca Rd #102,<br />Austin, TX 78704</span>
+        <div className="hidden flex-col items-center gap-2 font-mono text-sm uppercase lg:flex">
+          <IstClock />
+          <span className="text-center">PhD Researcher // AI, NLP &amp; Graph Reasoning</span>
         </div>
 
         <div className="mt-8 flex flex-col lg:mt-0">
-          <a href="#" className="self-end rounded-full bg-primary px-10 py-6 text-primary-foreground transition-transform hover:scale-105">
-            Talk To Me
-          </a>
-          <p className="mt-36 max-w-[250px] leading-relaxed">
-            I direct and shoot films for brands, artists, and founders who care about how their story is felt, not just how it looks.
+          <div className="flex flex-wrap items-center justify-end gap-1.5">
+            <a
+              href="#"
+              className="whitespace-nowrap rounded-full bg-primary px-4 py-3 text-sm text-primary-foreground transition-transform hover:scale-105"
+            >
+              Explore Research
+            </a>
+            <a
+              href="#"
+              className="whitespace-nowrap rounded-full border border-border px-4 py-3 text-sm transition-colors hover:bg-accent"
+            >
+              Get In Touch
+            </a>
+          </div>
+          <p className="mt-24 max-w-[280px] leading-relaxed">
+            I&rsquo;m Gaurav Kumar. My PhD research solves a fundamental bottleneck in modern AI:
+            making models provably truthful. From graph neural networks for automated fact-checking
+            to safety-critical biomedical NLP, I design systems built to earn trust where errors
+            aren&rsquo;t an option.
           </p>
-          <div className="mt-10 aspect-[3/2] w-[250px] overflow-hidden">
-            <video src={SHOWREEL_URL} className="h-full w-full object-cover" autoPlay muted loop playsInline controls={false} />
+          <div className="mt-8 aspect-[3/2] w-[280px] overflow-hidden border border-border bg-white">
+            <img
+              src={gnnDiagram.url}
+              alt="Fact-checking graph neural network architecture"
+              className="h-full w-full object-cover"
+            />
           </div>
         </div>
       </div>
 
       <h2 className="title-split pointer-events-none absolute inset-x-0 bottom-[4vh] z-20 text-center font-display text-[17vw] uppercase leading-[0.8] tracking-tighter">
-        El Dominico
+        Gaurav Kumar
       </h2>
     </main>
   );
