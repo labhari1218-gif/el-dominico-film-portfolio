@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import portrait from "@/assets/portrait_clean.png.asset.json";
-import gnnDiagram from "@/assets/factcheck-gnn.png.asset.json";
+import aiVideo from "@/assets/ai-systems.mp4.asset.json";
 
 const SOCIAL_LINKS = [
   { label: "Google Scholar", href: "#" },
@@ -54,7 +54,7 @@ function IstClock() {
 
 function Index() {
   return (
-    <main className="relative min-h-screen overflow-hidden bg-background text-foreground">
+    <main className="relative min-h-screen overflow-hidden bg-background pb-[440px] text-foreground lg:pb-0">
       {/* column guides */}
       <div className="pointer-events-none absolute inset-y-0 left-[26%] hidden w-px bg-border lg:block" />
       <div className="pointer-events-none absolute inset-y-0 left-[74%] hidden w-px bg-border lg:block" />
@@ -64,12 +64,12 @@ function Index() {
         alt="Portrait of Gaurav Kumar"
         width={740}
         height={918}
-        className="absolute bottom-0 left-1/2 h-[95vh] w-auto max-w-none -translate-x-1/2 object-contain mix-blend-multiply"
+        className="absolute bottom-0 left-1/2 h-[440px] w-auto max-w-none -translate-x-1/2 object-contain mix-blend-multiply lg:h-[95vh]"
       />
 
       <div className="relative z-10 mx-auto grid min-h-screen max-w-[1600px] grid-cols-1 px-6 pt-4 lg:grid-cols-[26%_48%_26%] lg:px-[12%] xl:px-0 xl:pl-[12%] xl:pr-6">
-        <div className="flex flex-col gap-12">
-          <h1 className="font-display text-5xl uppercase leading-[0.85] tracking-tight">
+        <div className="flex flex-col gap-10 lg:-ml-8">
+          <h1 className="font-display text-4xl uppercase leading-[1.05] tracking-normal lg:text-[44px]">
             Engineering<br />truthful<br />artificial<br />intelligence.
           </h1>
           <nav className="flex flex-col gap-4 font-mono text-sm uppercase">
@@ -111,11 +111,16 @@ function Index() {
             to safety-critical biomedical NLP, I design systems built to earn trust where errors
             aren&rsquo;t an option.
           </p>
-          <div className="mt-8 aspect-[3/2] w-[280px] overflow-hidden border border-border bg-white">
-            <img
-              src={gnnDiagram.url}
-              alt="Fact-checking graph neural network architecture"
+          <div className="mt-8 aspect-[3/2] w-[280px] max-w-full overflow-hidden border border-border bg-background">
+            <video
+              src={aiVideo.url}
+              aria-label="Artificial intelligence systems visualization"
               className="h-full w-full object-cover"
+              autoPlay
+              muted
+              loop
+              playsInline
+              controls={false}
             />
           </div>
         </div>
