@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import portrait from "@/assets/portrait.png.asset.json";
-import camera from "@/assets/camera.png.asset.json";
+import portrait from "@/assets/portrait_clean.png.asset.json";
+
+const SHOWREEL_URL =
+  "https://media.istockphoto.com/id/2291883427/video/artificial-intelligence-computer-systems-to-learn-reason-solve-problems-and-make-decisions.mp4?s=mp4-640x640-is&k=20&c=-B60rOzTUGrrbjxs253YPgmFykGsn5je0qywA2x6Gk4=";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -22,8 +24,8 @@ function Index() {
       <img
         src={portrait.url}
         alt="Portrait of El Dominico"
-        width={1104}
-        height={1472}
+        width={740}
+        height={918}
         className="absolute bottom-0 left-1/2 h-[95vh] w-auto max-w-none -translate-x-1/2 object-contain mix-blend-multiply"
       />
 
@@ -51,7 +53,9 @@ function Index() {
           <p className="mt-36 max-w-[250px] leading-relaxed">
             I direct and shoot films for brands, artists, and founders who care about how their story is felt, not just how it looks.
           </p>
-          <img src={camera.url} alt="Cinema camera" width={1536} height={1024} loading="lazy" className="mt-10 aspect-[3/2] w-[250px] object-cover grayscale" />
+          <div className="mt-10 aspect-[3/2] w-[250px] overflow-hidden">
+            <video src={SHOWREEL_URL} className="h-full w-full object-cover" autoPlay muted loop playsInline controls={false} />
+          </div>
         </div>
       </div>
 
