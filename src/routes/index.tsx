@@ -67,8 +67,8 @@ function Index() {
         className="absolute bottom-0 left-1/2 h-[480px] w-auto max-w-none -translate-x-1/2 object-contain mix-blend-multiply lg:h-[100vh]"
       />
 
-      <div className="relative z-10 mx-auto grid min-h-screen max-w-[1600px] grid-cols-1 px-6 pt-4 lg:grid-cols-[26%_48%_26%] lg:px-[12%] xl:px-0 xl:pl-[12%] xl:pr-6">
-        <div className="flex flex-col gap-10 lg:-ml-8">
+      <div className="relative z-10 mx-auto grid min-h-screen grid-cols-1 px-6 pt-4 lg:grid-cols-[280px_1fr_280px] lg:px-[6.5%]">
+        <div className="flex flex-col gap-10">
           <h1 className="font-display text-4xl uppercase leading-[1.05] tracking-normal lg:text-[44px]">
             Engineering<br />truthful<br />artificial<br />intelligence.
           </h1>
