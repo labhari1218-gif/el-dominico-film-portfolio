@@ -32,7 +32,7 @@ function Index() {
       <div className="relative z-10 mx-auto grid min-h-screen max-w-[1600px] grid-cols-1 px-6 pt-4 lg:grid-cols-[26%_48%_26%] lg:px-[12%] xl:px-0 xl:pl-[12%] xl:pr-6">
         <div className="flex flex-col gap-12">
           <h1 className="font-display text-5xl uppercase leading-[0.85] tracking-tight">
-            Visual storytelling,<br />stripped to<br />its truth.
+            Engineering<br />truthful<br />artificial<br />intelligence.
           </h1>
           <nav className="flex flex-col gap-4 font-mono text-sm uppercase">
             {["Instagram", "YouTube", "LinkedIn"].map((s) => (
