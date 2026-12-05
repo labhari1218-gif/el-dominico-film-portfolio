@@ -85,11 +85,13 @@ function Index() {
           </nav>
         </div>
 
-        <div className="mt-8 flex items-start justify-between gap-4 font-mono text-xs uppercase lg:mt-0 lg:px-2">
-          <div className="shrink-0 pt-1"><IstClock /></div>
-          <span className="text-right leading-relaxed">
-            PhD Researcher //<br />AI, NLP &amp; Graph Reasoning
-          </span>
+        <div className="mt-8 lg:mt-0">
+          <div className="flex items-start justify-between gap-4 font-mono text-xs uppercase lg:absolute lg:left-1/2 lg:top-6 lg:w-[430px] lg:-translate-x-1/2">
+            <div className="shrink-0 pt-1"><IstClock /></div>
+            <span className="text-right leading-relaxed">
+              PhD Researcher //<br />AI, NLP &amp; Graph Reasoning
+            </span>
+          </div>
         </div>
 
         <div className="mt-8 flex flex-col lg:mt-0">
