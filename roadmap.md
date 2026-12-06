@@ -6,3 +6,6 @@
 - [x] Add the seven supplied papers in order with uniform uncropped previews.
 - [x] Add full-screen diagram inspection and verify desktop and phone layouts.
 - [x] Add the About section with photo, profile facts, and six research method cards.
+- [x] Rebuild Selected Research as a depth carousel with a synchronized inspector.
+- [x] Add focused diagram pins, keyboard/swipe controls, autoplay, and full-resolution inspection.
+- [x] Verify the supplied paper insights, desktop/mobile interaction, and accessibility behavior.

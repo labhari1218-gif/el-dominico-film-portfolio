@@ -1,109 +1,380 @@
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { ArrowUpRight, Maximize2, X, ZoomIn, ZoomOut } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Maximize2,
+  Pause,
+  Play,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { papers } from "./papers";
+import { papers, type Paper } from "./papers";
 
-type Paper = (typeof papers)[number];
+type InsightHandlers = {
+  activeInsight: number | null;
+  onHover: (index: number | null) => void;
+  onToggle: (index: number) => void;
+};
+
+function PaperPreview({ paper, eager = false }: { paper: Paper; eager?: boolean }) {
+  if (!paper.image) {
+    return (
+      <div className="flex h-full w-full flex-col justify-between bg-research-preview p-5 text-left md:p-8">
+        <span className="font-mono text-[10px] leading-relaxed md:text-xs">
+          MANUSCRIPT UNDER REVIEW // 2026
+        </span>
+        <div className="font-display text-3xl uppercase leading-[0.95] md:text-5xl">
+          Same Evidence.
+          <br />
+          Different Verdicts.
+        </div>
+        <span className="font-mono text-[10px] uppercase leading-relaxed md:text-xs">
+          Evidence / Reasoning / Verdict Assignment
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={paper.image}
+      alt={`${paper.title} — architecture diagram`}
+      loading={eager ? "eager" : "lazy"}
+      className="h-full w-full object-contain p-4"
+    />
+  );
+}
+
+function PaperInspector({ paper, handlers }: { paper: Paper; handlers: InsightHandlers }) {
+  return (
+    <div className="flex h-full flex-col">
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={paper.title}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.22, ease: "easeOut" }}
+          className="flex min-h-full flex-col"
+        >
+          <div className="mb-8 flex items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.12em]">
+            <span>In this paper</span>
+            <span className="border border-research-border px-2.5 py-1 text-foreground">
+              {paper.status}
+            </span>
+          </div>
+
+          <h3 className="mb-4 max-w-xl text-2xl font-medium leading-[1.2]">{paper.title}</h3>
+          <p className="mb-2 font-mono text-[10px] uppercase leading-relaxed text-research-muted">
+            {paper.meta}
+          </p>
+          <p className="mb-8 font-mono text-[10px] leading-relaxed text-research-muted">
+            {paper.authors}
+          </p>
+
+          <div className="border-t border-research-border">
+            {paper.insights.map((insight, index) => {
+              const highlighted = handlers.activeInsight === index;
+              return (
+                <button
+                  key={insight.label}
+                  type="button"
+                  aria-pressed={highlighted}
+                  onMouseEnter={() => handlers.onHover(index)}
+                  onMouseLeave={() => handlers.onHover(null)}
+                  onFocus={() => handlers.onHover(index)}
+                  onBlur={() => handlers.onHover(null)}
+                  onClick={() => handlers.onToggle(index)}
+                  className={`grid w-full grid-cols-[30px_1fr] gap-3 border-b border-research-border py-5 text-left transition-colors ${
+                    highlighted ? "bg-research-preview" : "bg-transparent"
+                  }`}
+                >
+                  <span
+                    className={`mt-0.5 flex size-6 items-center justify-center rounded-full border font-mono text-[10px] ${
+                      highlighted
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-research-border text-research-muted"
+                    }`}
+                  >
+                    {index + 1}
+                  </span>
+                  <span>
+                    <span className="mb-2 block font-mono text-[10px] uppercase tracking-[0.1em]">
+                      {insight.label}
+                    </span>
+                    <span className="block text-sm leading-6 text-research-muted">
+                      {insight.text}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-auto pt-8">
+            {paper.href ? (
+              <Button
+                asChild
+                className="h-13 w-full justify-between rounded-none bg-primary px-5 font-mono text-xs uppercase text-primary-foreground shadow-none hover:bg-primary/90"
+              >
+                <a href={paper.href} target="_blank" rel="noopener noreferrer">
+                  Read Paper on arXiv <ArrowUpRight />
+                </a>
+              </Button>
+            ) : (
+              <Button
+                disabled
+                variant="outline"
+                className="h-13 w-full rounded-none border-research-border font-mono text-xs uppercase shadow-none"
+              >
+                {paper.unavailableLabel}
+              </Button>
+            )}
+          </div>
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  );
+}
 
 export function SelectedResearch() {
-  const [selected, setSelected] = useState<Paper | null>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [inspecting, setInspecting] = useState(false);
   const [zoomed, setZoomed] = useState(false);
+  const [hoveredInsight, setHoveredInsight] = useState<number | null>(null);
+  const [pinnedInsight, setPinnedInsight] = useState<number | null>(null);
+  const swipeStart = useRef<number | null>(null);
+  const shouldReduceMotion = useReducedMotion();
+  const activePaper = papers[activeIndex] ?? papers[0]!;
+  const activeInsight = hoveredInsight ?? pinnedInsight;
+
+  const previous = useCallback(() => {
+    setActiveIndex((current) => (current - 1 + papers.length) % papers.length);
+  }, []);
+  const next = useCallback(() => {
+    setActiveIndex((current) => (current + 1) % papers.length);
+  }, []);
+
+  useEffect(() => {
+    setHoveredInsight(null);
+    setPinnedInsight(null);
+  }, [activeIndex]);
+
+  useEffect(() => {
+    if (!playing || inspecting) return;
+    const id = window.setInterval(next, 5500);
+    return () => window.clearInterval(id);
+  }, [inspecting, next, playing]);
+
+  const openInspector = () => {
+    setZoomed(false);
+    setInspecting(true);
+  };
+
+  const insightHandlers: InsightHandlers = {
+    activeInsight,
+    onHover: setHoveredInsight,
+    onToggle: (index) => setPinnedInsight((current) => (current === index ? null : index)),
+  };
+
+  const springTransition = shouldReduceMotion
+    ? { duration: 0 }
+    : { type: "spring" as const, stiffness: 240, damping: 30, mass: 0.85 };
 
   return (
     <section
       aria-labelledby="research-heading"
-      className="border-t border-research-border bg-background px-6 py-16 text-foreground lg:px-[6.5%] lg:py-24"
+      className="border-t border-research-border bg-background text-foreground"
     >
-      <header className="mb-12 flex flex-wrap items-end justify-between gap-4 border-b border-research-border pb-6">
-        <h2
-          id="research-heading"
-          className="font-display text-4xl uppercase leading-tight md:text-6xl"
-        >
-          Selected Research
-        </h2>
-        <span className="font-mono text-xs uppercase">07 Papers / 2026—2027</span>
-      </header>
-      <div className="grid grid-cols-1 gap-x-10 gap-y-16 md:grid-cols-2 xl:gap-x-14">
-        {papers.map((paper, index) => (
-          <article key={paper.title} className="group flex min-w-0 flex-col">
-            {paper.image ? (
-              <Button
-                variant="ghost"
-                aria-label={`Inspect diagram: ${paper.title}`}
-                onClick={() => {
-                  setSelected(paper);
-                  setZoomed(false);
-                }}
-                className="relative mb-6 aspect-[16/10] h-auto w-full overflow-hidden rounded-none border border-research-border bg-research-preview p-4 transition-colors hover:border-foreground hover:bg-research-preview"
-              >
-                <img
-                  src={paper.image}
-                  alt={`${paper.title} — architecture diagram`}
-                  loading="lazy"
-                  className="h-full w-full object-contain"
-                />
-                <span
-                  className="absolute bottom-3 right-3 flex size-8 items-center justify-center border border-research-border bg-background text-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
-                  aria-hidden="true"
-                >
-                  <Maximize2 />
-                </span>
-              </Button>
-            ) : (
-              <div className="mb-6 flex aspect-[16/10] flex-col justify-between border border-research-border bg-research-preview p-4 md:p-8">
-                <span className="font-mono text-xs leading-relaxed">
-                  MANUSCRIPT UNDER REVIEW // 2026
-                </span>
-                <div className="font-display text-3xl uppercase leading-tight md:text-4xl">
-                  Same Evidence.
-                  <br />
-                  Different Verdicts.
-                </div>
-                <span className="font-mono text-xs uppercase leading-relaxed">
-                  Evidence / Reasoning / Verdict Assignment
-                </span>
-              </div>
-            )}
-            <div className="mb-4 flex items-start gap-4 font-mono text-xs uppercase leading-relaxed">
-              <span className="shrink-0 text-research-muted">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <span>{paper.meta}</span>
-            </div>
-            <h3 className="mb-3 text-2xl font-medium leading-snug">{paper.title}</h3>
-            <p className="mb-4 font-mono text-xs leading-relaxed text-research-muted">
-              {paper.authors}
+      <div className="grid lg:grid-cols-[minmax(0,2.05fr)_minmax(320px,1fr)]">
+        <div className="min-w-0 px-6 py-16 md:px-10 lg:py-20 lg:pl-[6.5vw] lg:pr-10">
+          <header className="border-b border-research-border pb-7">
+            <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.16em] text-research-muted">
+              07 Papers / 2026—2027
             </p>
-            <p className="mb-6 text-sm leading-7 text-research-muted">{paper.description}</p>
-            <div className="mt-auto border-b border-research-border pb-7">
-              {paper.href ? (
-                <Button
-                  asChild
-                  variant="outline"
-                  className="rounded-full border-research-border px-5 font-mono text-xs shadow-none"
+            <h2
+              id="research-heading"
+              className="font-display text-5xl uppercase leading-[0.95] md:text-7xl"
+            >
+              Selected Research.
+            </h2>
+            <p className="mt-5 max-w-xl text-sm leading-6 text-research-muted">
+              Seven papers across fact verification, multimodal trust, and knowledge graphs. Click a
+              paper to inspect.
+            </p>
+          </header>
+
+          <div
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Research papers"
+            tabIndex={0}
+            onKeyDown={(event) => {
+              if (inspecting) return;
+              if (event.key === "ArrowLeft") {
+                event.preventDefault();
+                previous();
+              }
+              if (event.key === "ArrowRight") {
+                event.preventDefault();
+                next();
+              }
+            }}
+            onPointerDown={(event) => {
+              swipeStart.current = event.clientX;
+            }}
+            onPointerUp={(event) => {
+              if (swipeStart.current === null) return;
+              const distance = event.clientX - swipeStart.current;
+              swipeStart.current = null;
+              if (Math.abs(distance) > 45) {
+                if (distance > 0) previous();
+                else next();
+              }
+            }}
+            onPointerCancel={() => {
+              swipeStart.current = null;
+            }}
+            className="relative h-[390px] touch-pan-y overflow-hidden outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-4 md:h-[480px]"
+          >
+            <p aria-live="polite" className="sr-only">
+              Paper {activeIndex + 1} of {papers.length}: {activePaper.title}
+            </p>
+            {papers.map((paper, index) => {
+              const offset = index - activeIndex;
+              const distance = Math.abs(offset);
+              const isActive = offset === 0;
+              const isVisible = distance <= 2;
+              const opacity = inspecting && !isActive ? 0 : isActive ? 1 : distance === 1 ? 0.65 : 0.35;
+              const scale = isActive ? 1 : distance === 1 ? 0.82 : 0.66;
+              const blur = isActive ? 0 : distance === 1 ? 1.5 : 4;
+
+              return (
+                <motion.button
+                  key={paper.title}
+                  type="button"
+                  aria-label={isActive ? `Inspect diagram: ${paper.title}` : `Show ${paper.title}`}
+                  aria-hidden={!isVisible}
+                  tabIndex={isVisible ? 0 : -1}
+                  onClick={() => {
+                    if (isActive) openInspector();
+                    else setActiveIndex(index);
+                  }}
+                  initial={false}
+                  animate={{
+                    left: `${50 + offset * 37}%`,
+                    x: "-50%",
+                    y: "-50%",
+                    scale,
+                    opacity: isVisible ? opacity : 0,
+                    filter: `blur(${blur}px)`,
+                    zIndex: 10 - distance,
+                  }}
+                  transition={springTransition}
+                  className="group absolute top-1/2 block aspect-[16/10] w-[min(76vw,500px)] overflow-hidden rounded-none border border-research-border bg-background p-0 text-foreground shadow-[0_28px_50px_-28px_var(--research-shadow)] lg:w-[min(38vw,520px)]"
+                  style={{ pointerEvents: isVisible ? "auto" : "none" }}
                 >
-                  <a href={paper.href} target="_blank" rel="noopener noreferrer">
-                    READ PAPER <ArrowUpRight />
-                  </a>
-                </Button>
-              ) : (
-                <Button
-                  disabled
-                  variant="outline"
-                  className="rounded-full border-research-border px-5 font-mono text-xs shadow-none"
-                >
-                  {paper.unavailableLabel}
-                </Button>
-              )}
+                  <PaperPreview paper={paper} />
+                  {isActive && (
+                    <span className="absolute left-1/2 top-1/2 flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-research-border bg-background font-mono text-[10px] uppercase opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                      View
+                    </span>
+                  )}
+                  {isActive && (
+                    <span className="absolute bottom-3 right-3 flex size-8 items-center justify-center border border-research-border bg-background opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                      <Maximize2 className="size-3.5" />
+                    </span>
+                  )}
+                </motion.button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-2 border-t border-research-border pt-5 md:gap-3">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={previous}
+              aria-label="Previous paper"
+              className="shrink-0 rounded-none"
+            >
+              <ArrowLeft />
+            </Button>
+            <div className="flex min-w-0 flex-1 items-end gap-1 md:gap-2">
+              {papers.map((paper, index) => {
+                const isActive = index === activeIndex;
+                return (
+                  <button
+                    key={paper.shortTitle}
+                    type="button"
+                    onClick={() => setActiveIndex(index)}
+                    aria-label={`Show paper ${index + 1}: ${paper.shortTitle}`}
+                    aria-current={isActive ? "true" : undefined}
+                    className={`min-w-0 pt-0 text-left font-mono text-[9px] uppercase transition-all md:text-[10px] ${
+                      isActive ? "flex-1" : "w-6 shrink-0 md:w-7"
+                    }`}
+                  >
+                    <span className="relative mb-2 block h-px bg-research-border">
+                      {isActive && (
+                        <motion.span
+                          key={`${activeIndex}-${playing}`}
+                          className="absolute inset-0 origin-left bg-foreground"
+                          initial={{ scaleX: 0 }}
+                          animate={{ scaleX: 1 }}
+                          transition={{ duration: playing && !shouldReduceMotion ? 5.5 : 0.25 }}
+                        />
+                      )}
+                    </span>
+                    <span className="flex items-baseline gap-2 whitespace-nowrap">
+                      {String(index + 1).padStart(2, "0")}
+                      {isActive && (
+                        <span className="hidden truncate normal-case text-research-muted md:inline">
+                          {paper.shortTitle}
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
-          </article>
-        ))}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setPlaying((value) => !value)}
+              aria-label={playing ? "Pause automatic carousel" : "Play automatic carousel"}
+              title={playing ? "Pause automatic carousel" : "Play automatic carousel"}
+              className="shrink-0 rounded-none"
+            >
+              {playing ? <Pause /> : <Play />}
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={next}
+              aria-label="Next paper"
+              className="shrink-0 rounded-none"
+            >
+              <ArrowRight />
+            </Button>
+          </div>
+        </div>
+
+        <aside className="min-w-0 border-t border-research-border px-6 py-12 md:px-10 lg:border-l lg:border-t-0 lg:px-8 lg:py-20 xl:pr-[6.5vw]">
+          <PaperInspector paper={activePaper} handlers={insightHandlers} />
+        </aside>
       </div>
+
       <DialogPrimitive.Root
-        open={selected !== null}
+        open={inspecting}
         onOpenChange={(open) => {
-          if (!open) setSelected(null);
+          setInspecting(open);
+          if (!open) setZoomed(false);
         }}
       >
         <DialogPrimitive.Portal>
@@ -113,13 +384,14 @@ export function SelectedResearch() {
             className="fixed inset-0 z-50 flex h-dvh w-full flex-col bg-background text-foreground focus:outline-none"
           >
             <div className="flex shrink-0 items-center justify-between gap-4 border-b border-research-border px-4 py-4 md:px-8">
-              <DialogPrimitive.Title className="max-w-4xl text-sm font-medium leading-relaxed md:text-base">
-                {selected?.title}
+              <DialogPrimitive.Title className="font-mono text-[10px] uppercase leading-relaxed tracking-[0.08em] md:text-xs">
+                PAPER {String(activeIndex + 1).padStart(2, "0")} // {activePaper.venue}
               </DialogPrimitive.Title>
               <div className="flex shrink-0 gap-2">
                 <Button
                   variant="ghost"
                   size="icon"
+                  disabled={!activePaper.image}
                   title={zoomed ? "Fit diagram to screen" : "View at full resolution"}
                   aria-label={zoomed ? "Fit diagram to screen" : "View at full resolution"}
                   onClick={() => setZoomed((value) => !value)}
@@ -132,22 +404,65 @@ export function SelectedResearch() {
                     size="icon"
                     title="Close diagram"
                     aria-label="Close diagram"
+                    className="rounded-full border border-research-border"
                   >
                     <X />
                   </Button>
                 </DialogPrimitive.Close>
               </div>
             </div>
-            <div className="min-h-0 flex-1 overflow-auto p-4 md:p-8">
-              {selected?.image && (
-                <img
-                  src={selected.image}
-                  alt={`${selected.title} — full resolution architecture`}
-                  className={
-                    zoomed ? "block h-auto w-auto max-w-none" : "h-full w-full object-contain"
-                  }
-                />
-              )}
+
+            <div className="min-h-0 flex-1 overflow-auto lg:grid lg:grid-cols-[minmax(0,2.05fr)_minmax(320px,1fr)] lg:overflow-hidden">
+              <motion.div
+                key={activePaper.title}
+                initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.96, y: 16 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                transition={springTransition}
+                className="flex min-h-[52vh] items-center justify-center overflow-auto p-4 md:p-8 lg:min-h-0"
+              >
+                <div
+                  className={`relative border border-research-border bg-background shadow-[0_28px_50px_-28px_var(--research-shadow)] ${
+                    zoomed ? "inline-block" : "aspect-[16/10] w-full max-w-5xl"
+                  }`}
+                >
+                  {activePaper.image && zoomed ? (
+                    <img
+                      src={activePaper.image}
+                      alt={`${activePaper.title} — full resolution architecture`}
+                      className="block h-auto w-auto max-w-none"
+                    />
+                  ) : (
+                    <PaperPreview paper={activePaper} eager />
+                  )}
+                  <div className="absolute inset-x-0 bottom-3 flex items-center justify-center gap-4">
+                    {activePaper.insights.map((insight, index) => (
+                      <button
+                        key={insight.label}
+                        type="button"
+                        aria-label={`Highlight ${insight.label.toLowerCase()}`}
+                        aria-pressed={activeInsight === index}
+                        onMouseEnter={() => setHoveredInsight(index)}
+                        onMouseLeave={() => setHoveredInsight(null)}
+                        onFocus={() => setHoveredInsight(index)}
+                        onBlur={() => setHoveredInsight(null)}
+                        onClick={() =>
+                          setPinnedInsight((current) => (current === index ? null : index))
+                        }
+                        className={`flex size-8 items-center justify-center rounded-full border font-mono text-[10px] shadow-sm transition-colors ${
+                          activeInsight === index
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-research-border bg-background text-foreground"
+                        }`}
+                      >
+                        {index + 1}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </motion.div>
+              <aside className="min-w-0 border-t border-research-border px-6 py-10 md:px-8 lg:overflow-auto lg:border-l lg:border-t-0">
+                <PaperInspector paper={activePaper} handlers={insightHandlers} />
+              </aside>
             </div>
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>
