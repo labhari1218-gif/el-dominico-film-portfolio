@@ -98,7 +98,7 @@ function Index() {
           <div className="flex flex-wrap items-center justify-end gap-1.5">
             <a
               href="#"
-              className="whitespace-nowrap rounded-full border border-border px-4 py-3 text-sm transition-colors hover:bg-accent"
+              className="whitespace-nowrap rounded-full border border-border px-7 py-4 text-base tracking-wide transition-colors hover:bg-accent"
             >
               Get In Touch
             </a>
