@@ -45,6 +45,7 @@ function PaperPreview({ paper, eager = false }: { paper: Paper; eager?: boolean 
       src={paper.image}
       alt={`${paper.title} — architecture diagram`}
       loading={eager ? "eager" : "lazy"}
+      draggable={false}
       className="h-full w-full object-contain p-4"
     />
   );
@@ -149,7 +150,9 @@ export function SelectedResearch() {
   const [zoomed, setZoomed] = useState(false);
   const [hoveredInsight, setHoveredInsight] = useState<number | null>(null);
   const [pinnedInsight, setPinnedInsight] = useState<number | null>(null);
-  const swipeStart = useRef<number | null>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const lastWheelAt = useRef(0);
+  const dragMoved = useRef(false);
   const shouldReduceMotion = useReducedMotion();
   const activePaper = papers[activeIndex] ?? papers[0]!;
   const activeInsight = hoveredInsight ?? pinnedInsight;
@@ -171,6 +174,33 @@ export function SelectedResearch() {
     const id = window.setInterval(next, 5500);
     return () => window.clearInterval(id);
   }, [inspecting, next, playing]);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+
+    const handleWheel = (event: WheelEvent) => {
+      const horizontalDelta =
+        Math.abs(event.deltaX) > Math.abs(event.deltaY)
+          ? event.deltaX
+          : event.shiftKey
+            ? event.deltaY
+            : 0;
+
+      if (horizontalDelta === 0) return;
+      event.preventDefault();
+      if (Math.abs(horizontalDelta) < 12) return;
+
+      const now = Date.now();
+      if (now - lastWheelAt.current < 350) return;
+      lastWheelAt.current = now;
+      if (horizontalDelta > 0) next();
+      else previous();
+    };
+
+    stage.addEventListener("wheel", handleWheel, { passive: false });
+    return () => stage.removeEventListener("wheel", handleWheel);
+  }, [next, previous]);
 
   const openInspector = () => {
     setZoomed(false);
@@ -200,9 +230,9 @@ export function SelectedResearch() {
             </p>
             <h2
               id="research-heading"
-              className="font-display text-5xl uppercase leading-[0.95] md:text-7xl"
+              className="font-display text-4xl uppercase leading-none md:text-5xl"
             >
-              Selected Research.
+              Research
             </h2>
             <p className="mt-5 max-w-xl text-sm leading-6 text-research-muted">
               Seven papers across fact verification, multimodal trust, and knowledge graphs. Click a
@@ -210,11 +240,27 @@ export function SelectedResearch() {
             </p>
           </header>
 
-          <div
+          <motion.div
+            ref={stageRef}
             role="region"
             aria-roledescription="carousel"
             aria-label="Research papers"
             tabIndex={0}
+            drag="x"
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.08}
+            dragMomentum={false}
+            dragSnapToOrigin
+            onDragStart={() => {
+              dragMoved.current = true;
+            }}
+            onDragEnd={(_, info) => {
+              if (info.offset.x <= -50) next();
+              else if (info.offset.x >= 50) previous();
+              window.setTimeout(() => {
+                dragMoved.current = false;
+              }, 80);
+            }}
             onKeyDown={(event) => {
               if (inspecting) return;
               if (event.key === "ArrowLeft") {
@@ -226,22 +272,7 @@ export function SelectedResearch() {
                 next();
               }
             }}
-            onPointerDown={(event) => {
-              swipeStart.current = event.clientX;
-            }}
-            onPointerUp={(event) => {
-              if (swipeStart.current === null) return;
-              const distance = event.clientX - swipeStart.current;
-              swipeStart.current = null;
-              if (Math.abs(distance) > 45) {
-                if (distance > 0) previous();
-                else next();
-              }
-            }}
-            onPointerCancel={() => {
-              swipeStart.current = null;
-            }}
-            className="relative h-[390px] touch-pan-y overflow-hidden outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-4 md:h-[480px]"
+            className="relative h-[390px] cursor-grab touch-pan-y select-none overflow-hidden outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-4 active:cursor-grabbing md:h-[480px]"
           >
             <p aria-live="polite" className="sr-only">
               Paper {activeIndex + 1} of {papers.length}: {activePaper.title}
@@ -263,6 +294,7 @@ export function SelectedResearch() {
                   aria-hidden={!isVisible}
                   tabIndex={isVisible ? 0 : -1}
                   onClick={() => {
+                    if (dragMoved.current) return;
                     if (isActive) openInspector();
                     else setActiveIndex(index);
                   }}
@@ -294,7 +326,7 @@ export function SelectedResearch() {
                 </motion.button>
               );
             })}
-          </div>
+          </motion.div>
 
           <div className="flex items-center gap-2 border-t border-research-border pt-5 md:gap-3">
             <Button

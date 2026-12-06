@@ -15,6 +15,11 @@ export function AboutSection() {
         aria-labelledby="about-heading"
         className="border-t border-research-border bg-background px-6 py-16 text-foreground lg:px-[6.5%] lg:py-24"
       >
+        <header className="mb-10 border-b border-research-border pb-6 lg:mb-14">
+          <h2 id="about-heading" className="font-display text-4xl uppercase leading-none md:text-5xl">
+            About
+          </h2>
+        </header>
         <motion.div
           variants={fadeUp}
           initial="hidden"
@@ -34,12 +39,9 @@ export function AboutSection() {
             <span className="font-mono text-xs uppercase leading-relaxed text-research-muted">
               About // Reliable NLP for Fact Verification
             </span>
-            <h2
-              id="about-heading"
-              className="mt-5 font-display text-4xl uppercase leading-[1.02] md:text-6xl"
-            >
+            <h3 className="mt-5 font-display text-4xl uppercase leading-[1.02] md:text-6xl">
               Evidence-aware reasoning in LLMs.
-            </h2>
+            </h3>
             <p className="mt-6 text-lg leading-8 text-research-muted">
               Language models are fluent. Making them truthful is the harder problem. My PhD
               research builds verification systems that reason over real evidence—combining

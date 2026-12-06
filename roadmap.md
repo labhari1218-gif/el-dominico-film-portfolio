@@ -9,3 +9,6 @@
 - [x] Rebuild Selected Research as a depth carousel with a synchronized inspector.
 - [x] Add focused diagram pins, keyboard/swipe controls, autoplay, and full-resolution inspection.
 - [x] Verify the supplied paper insights, desktop/mobile interaction, and accessibility behavior.
+- [x] Move About above Research and standardize both section headings.
+- [x] Add horizontal trackpad navigation and Framer Motion drag gestures.
+- [x] Verify all existing carousel controls and desktop/mobile layouts still work.

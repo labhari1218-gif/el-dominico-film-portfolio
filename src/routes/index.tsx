@@ -144,8 +144,8 @@ function Index() {
           Gaurav Kumar
         </h2>
       </main>
-      <SelectedResearch />
       <AboutSection />
+      <SelectedResearch />
     </>
   );
 }
