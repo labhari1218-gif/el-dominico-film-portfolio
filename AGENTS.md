@@ -35,3 +35,4 @@ use the editor.
 - About section content lives in src/components/about/about-content.ts, separate from its animated presentation; this keeps copy edits independent of layout.
 - Education and teaching data stay separate from numbered-row presentation; the robot's sticky container shares one grid with both blocks so it remains pinned through the final teaching row.
 - Education scroll motion uses spring-smoothed section progress for the robot and viewport observers for row spotlights; reduced-motion preferences disable drift, tilt, and translation.
+- Honors data stays separate from its synchronized timeline and fan gallery; missing credential images use explicitly pending typographic tiles, never fabricated certificates.

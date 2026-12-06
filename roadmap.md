@@ -18,3 +18,6 @@
 - [x] Refine Education and Teaching type scale and enlarge the robot to the viewport edge.
 - [x] Add scroll-linked robot drift, entrance, and active-row spotlight hairlines.
 - [x] Verify scrolling, reduced-motion behavior, and desktop/phone layouts.
+- [ ] Add the dark Honors and Certifications timeline and synchronized fan gallery.
+- [ ] Verify arrows, wheel, drag, selection, and phone layout.
+- [ ] Replace pending tiles with the seven credential images (awaiting user uploads).
