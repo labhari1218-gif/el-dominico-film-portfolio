@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { papers, type Paper } from "./papers";
+import { advanceCarousel, carouselOffset, type CarouselDirection } from "./carousel-motion";
 
 type InsightHandlers = {
   activeInsight: number | null;
@@ -145,7 +146,11 @@ function PaperInspector({ paper, handlers }: { paper: Paper; handlers: InsightHa
 
 export function SelectedResearch() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(true);
+  const [pointerInside, setPointerInside] = useState(false);
+  const [focusInside, setFocusInside] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const autoDirection = useRef<CarouselDirection>(1);
   const [inspecting, setInspecting] = useState(false);
   const [zoomed, setZoomed] = useState(false);
   const [hoveredInsight, setHoveredInsight] = useState<number | null>(null);
@@ -154,8 +159,9 @@ export function SelectedResearch() {
   const lastWheelAt = useRef(0);
   const dragMoved = useRef(false);
   const shouldReduceMotion = useReducedMotion();
-  const activePaper = papers[activeIndex] ?? papers[0]!;
+  const activePaper = papers[activeIndex] ?? papers[0];
   const activeInsight = hoveredInsight ?? pinnedInsight;
+  const autoRunning = playing && !pointerInside && !focusInside && !dragging && !inspecting && !shouldReduceMotion;
 
   const previous = useCallback(() => {
     setActiveIndex((current) => (current - 1 + papers.length) % papers.length);
@@ -170,10 +176,14 @@ export function SelectedResearch() {
   }, [activeIndex]);
 
   useEffect(() => {
-    if (!playing || inspecting) return;
-    const id = window.setInterval(next, 5500);
+    if (!autoRunning) return;
+    const id = window.setInterval(() => {
+      const nextState = advanceCarousel(activeIndex, autoDirection.current, papers.length);
+      autoDirection.current = nextState.direction;
+      setActiveIndex(nextState.index);
+    }, 5500);
     return () => window.clearInterval(id);
-  }, [inspecting, next, playing]);
+  }, [activeIndex, autoRunning]);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -217,9 +227,19 @@ export function SelectedResearch() {
     ? { duration: 0 }
     : { type: "spring" as const, stiffness: 240, damping: 30, mass: 0.85 };
 
+  if (!activePaper) return null;
+
   return (
     <section
       aria-labelledby="research-heading"
+      onPointerEnter={(event) => { if (event.pointerType !== "touch") setPointerInside(true); }}
+      onPointerLeave={() => setPointerInside(false)}
+      onFocusCapture={(event) => {
+        if (event.target.matches(":focus-visible")) setFocusInside(true);
+      }}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setFocusInside(false);
+      }}
       className="border-t border-research-border bg-background text-foreground"
     >
       <div className="grid lg:grid-cols-[minmax(0,2.05fr)_minmax(320px,1fr)]">
@@ -252,9 +272,11 @@ export function SelectedResearch() {
             dragMomentum={false}
             dragSnapToOrigin
             onDragStart={() => {
+              setDragging(true);
               dragMoved.current = true;
             }}
             onDragEnd={(_, info) => {
+              setDragging(false);
               if (info.offset.x <= -50) next();
               else if (info.offset.x >= 50) previous();
               window.setTimeout(() => {
@@ -274,11 +296,11 @@ export function SelectedResearch() {
             }}
             className="relative h-[390px] cursor-grab touch-pan-y select-none overflow-hidden outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-4 active:cursor-grabbing md:h-[480px]"
           >
-            <p aria-live="polite" className="sr-only">
+            <p aria-live={autoRunning ? "off" : "polite"} className="sr-only">
               Paper {activeIndex + 1} of {papers.length}: {activePaper.title}
             </p>
             {papers.map((paper, index) => {
-              const offset = index - activeIndex;
+              const offset = carouselOffset(index, activeIndex, papers.length);
               const distance = Math.abs(offset);
               const isActive = offset === 0;
               const isVisible = distance <= 2;
@@ -355,11 +377,11 @@ export function SelectedResearch() {
                     <span className="relative mb-2 block h-px bg-research-border">
                       {isActive && (
                         <motion.span
-                          key={`${activeIndex}-${playing}`}
+                          key={`${activeIndex}-${autoRunning}`}
                           className="absolute inset-0 origin-left bg-foreground"
                           initial={{ scaleX: 0 }}
                           animate={{ scaleX: 1 }}
-                          transition={{ duration: playing && !shouldReduceMotion ? 5.5 : 0.25 }}
+                          transition={{ duration: autoRunning ? 5.5 : 0.25 }}
                         />
                       )}
                     </span>
