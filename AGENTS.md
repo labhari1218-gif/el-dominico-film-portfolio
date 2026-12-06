@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Keep research paper data separate from its presentation; this preserves publication order and link availability independently of layout.
+- Research diagram inspection uses a full-screen Radix dialog with fit and native-resolution views; this preserves focus handling and avoids cropping mixed-aspect diagrams.

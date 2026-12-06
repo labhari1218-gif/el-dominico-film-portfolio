@@ -41,6 +41,9 @@
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
   --color-background: var(--background);
+  --color-research-preview: var(--research-preview);
+  --color-research-border: var(--research-border);
+  --color-research-muted: var(--research-muted);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -76,6 +79,9 @@
 }
 
 :root {
+  --research-preview: oklch(0.9851 0 0);
+  --research-border: oklch(0.9219 0 0);
+  --research-muted: oklch(0.46 0 0);
   --radius: 0.625rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.12 0 0);
@@ -112,6 +118,9 @@
 }
 
 .dark {
+  --research-preview: oklch(0.9851 0 0);
+  --research-border: oklch(0.45 0 0);
+  --research-muted: oklch(0.75 0 0);
   color-scheme: dark;
   --background: oklch(0.129 0.042 264.695);
   --foreground: oklch(0.984 0.003 247.858);
