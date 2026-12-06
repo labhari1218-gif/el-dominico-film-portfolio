@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { motion, MotionConfig, useInView } from "framer-motion";
-import robot from "@/assets/pointing-robot.png.asset.json";
+import robot from "@/assets/white-pointing-robot.png.asset.json";
 import { education, teaching } from "./education-content";
 
 type EditorialItem = {
@@ -48,9 +48,9 @@ export function EducationSection() {
       <section
         id="education-teaching"
         aria-label="Education & Teaching"
-        className="border-t border-research-border bg-background px-6 py-16 text-foreground lg:px-[6.5%] lg:py-24"
+        className="border-t border-research-border bg-background px-6 py-16 text-foreground lg:pl-[6.5%] lg:pr-4 lg:py-24"
       >
-        <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)] lg:gap-14">
+        <div className="mx-auto grid max-w-7xl items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-0">
           <div className="min-w-0">
             <header className="pb-8">
               <h2 className="font-display text-5xl uppercase leading-none sm:text-6xl xl:text-7xl">Education</h2>
@@ -75,14 +75,14 @@ export function EducationSection() {
             </ol>
           </div>
 
-          <aside className="flex items-center justify-center lg:sticky lg:top-24 lg:h-[calc(100vh-8rem)]" aria-label="Pointing robot">
+          <aside className="flex min-w-0 items-center justify-end lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)]" aria-label="Pointing robot">
             <img
               src={robot.url}
-              alt="A dark humanoid robot extending its hand to point left toward the education and teaching entries"
-              width={1024}
-              height={764}
+              alt="A humanoid robot on a white background pointing left toward the education and teaching entries"
+              width={1029}
+              height={768}
               loading="lazy"
-              className="h-auto max-h-full w-full border border-research-border object-contain"
+              className="h-auto w-full object-contain object-right-bottom mix-blend-multiply lg:h-[75vh] lg:max-h-[780px]"
             />
           </aside>
         </div>
