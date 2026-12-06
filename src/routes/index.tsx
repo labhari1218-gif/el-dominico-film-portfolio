@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import portrait from "@/assets/portrait_clean.png.asset.json";
 import aiVideo from "@/assets/ai-systems.mp4.asset.json";
 import { SelectedResearch } from "@/components/research/selected-research";
+import { AboutSection } from "@/components/about/about-section";
 
 const SOCIAL_LINKS = [
   { label: "Google Scholar", href: "https://scholar.google.com/citations?user=J05bU5YAAAAJ&hl=en" },
@@ -144,6 +145,7 @@ function Index() {
         </h2>
       </main>
       <SelectedResearch />
+      <AboutSection />
     </>
   );
 }

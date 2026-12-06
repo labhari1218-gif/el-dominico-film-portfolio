@@ -31,3 +31,4 @@ use the editor.
 
 - Keep research paper data separate from its presentation; this preserves publication order and link availability independently of layout.
 - Research diagram inspection uses a full-screen Radix dialog with fit and native-resolution views; this preserves focus handling and avoids cropping mixed-aspect diagrams.
+- About section content lives in src/components/about/about-content.ts, separate from its animated presentation; this keeps copy edits independent of layout.
