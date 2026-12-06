@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { motion, MotionConfig, useInView, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
-import robot from "@/assets/white-pointing-robot.png.asset.json";
 import { education, teaching } from "./education-content";
+import { publicAsset } from "@/lib/site-links";
 
 type EditorialItem = {
   title: string;
@@ -61,9 +61,9 @@ export function EducationSection() {
     <MotionConfig reducedMotion="user">
       <section
         ref={sectionRef}
-        id="education-teaching"
+        id="education"
         aria-label="Education & Teaching"
-        className="overflow-x-clip border-t border-research-border bg-background px-6 py-16 text-foreground lg:pl-[6.5%] lg:pr-0 lg:pt-24 lg:pb-[50vh]"
+        className="overflow-x-clip border-t border-research-border bg-background px-6 py-16 text-foreground lg:pl-[6.5%] lg:pr-0 lg:py-24"
       >
         <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,48fr)_minmax(0,52fr)] lg:gap-0">
           <div className="relative z-10 min-w-0 lg:pr-8">
@@ -98,11 +98,11 @@ export function EducationSection() {
               viewport={{ once: true, amount: 0.1 }}
               transition={{ duration: reducedMotion ? 0 : 0.8, ease: [0.22, 1, 0.36, 1] }}
             >
-            <motion.img
-              src={robot.url}
-              alt="A humanoid robot on a white background pointing left toward the education and teaching entries"
-              width={1029}
-              height={768}
+              <motion.img
+                src={publicAsset("images/white-pointing-robot.png")}
+                alt="A humanoid robot on a white background pointing left toward the education and teaching entries"
+              width={1200}
+              height={896}
               loading="lazy"
               style={{ y: reducedMotion ? 0 : drift, rotate: reducedMotion ? 0 : tilt }}
               className="pointer-events-none h-auto w-full origin-bottom-right object-contain object-right-bottom mix-blend-multiply lg:h-[85vh] lg:scale-[1.35]"

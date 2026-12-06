@@ -9,10 +9,42 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+const isGitHubPages = process.env["GITHUB_PAGES"] === "true";
+const rawBasePath = process.env["VITE_BASE_PATH"] || "/";
+const normalizedBasePath = rawBasePath.endsWith("/") ? rawBasePath : `${rawBasePath}/`;
+const routerBasePath = normalizedBasePath === "/" ? "/" : normalizedBasePath.slice(0, -1);
+
 export default defineConfig({
+  ...(isGitHubPages
+    ? {
+        nitro: false,
+        vite: {
+          base: normalizedBasePath,
+        },
+      }
+    : {}),
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+    ...(isGitHubPages
+      ? {
+          router: { basepath: routerBasePath },
+          prerender: {
+            enabled: true,
+            crawlLinks: false,
+            autoSubfolderIndex: true,
+          },
+          pages: [
+            {
+              path: routerBasePath,
+              prerender: {
+                enabled: true,
+                outputPath: "/index.html",
+              },
+            },
+          ],
+        }
+      : {}),
   },
 });

@@ -1,9 +1,4 @@
-import diagram1 from "@/assets/research-1.png.asset.json";
-import diagram2 from "@/assets/research-2.png.asset.json";
-import diagram3 from "@/assets/research-3.png.asset.json";
-import diagram4 from "@/assets/research-4.png.asset.json";
-import diagram5 from "@/assets/research-5.png.asset.json";
-import diagram6 from "@/assets/research-6.png.asset.json";
+import { publicAsset } from "@/lib/site-links";
 
 export const papers = [
   {
@@ -32,7 +27,7 @@ export const papers = [
     ],
     href: null,
     unavailableLabel: "LINK COMING SOON",
-    image: diagram1.url,
+    image: publicAsset("images/research-1.png"),
   },
   {
     shortTitle: "Entailed Opinion Matters",
@@ -61,7 +56,7 @@ export const papers = [
     ],
     href: "https://arxiv.org/abs/2505.15050",
     unavailableLabel: "UNDER REVIEW",
-    image: diagram2.url,
+    image: publicAsset("images/research-2.png"),
   },
   {
     shortTitle: "MultiCheck",
@@ -88,7 +83,7 @@ export const papers = [
     ],
     href: "https://arxiv.org/abs/2508.05097",
     unavailableLabel: "UNDER REVIEW",
-    image: diagram3.url,
+    image: publicAsset("images/research-3.png"),
   },
   {
     shortTitle: "VLMs for Meme Classification",
@@ -115,11 +110,12 @@ export const papers = [
     ],
     href: "https://arxiv.org/abs/2505.20937",
     unavailableLabel: "UNDER REVIEW",
-    image: diagram4.url,
+    image: publicAsset("images/research-4.png"),
   },
   {
     shortTitle: "SEEK",
-    title: "SEEK: Semantic Evidence Extraction via Adaptive ChunKing for Multilingual Fact-Checking",
+    title:
+      "SEEK: Semantic Evidence Extraction via Adaptive ChunKing for Multilingual Fact-Checking",
     meta: "2026 // Preprint · UNDER REVIEW",
     venue: "Preprint",
     status: "UNDER REVIEW",
@@ -142,7 +138,7 @@ export const papers = [
     ],
     href: "https://arxiv.org/abs/2605.26755",
     unavailableLabel: "UNDER REVIEW",
-    image: diagram5.url,
+    image: publicAsset("images/research-5.png"),
   },
   {
     shortTitle: "KG Fact Verification (CPCR)",
@@ -169,7 +165,7 @@ export const papers = [
     ],
     href: null,
     unavailableLabel: "UNDER REVIEW",
-    image: diagram6.url,
+    image: publicAsset("images/research-6.png"),
   },
   {
     shortTitle: "Same Evidence, Different Verdicts",

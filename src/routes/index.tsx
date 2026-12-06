@@ -1,18 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import portrait from "@/assets/portrait_clean.png.asset.json";
-import aiVideo from "@/assets/ai-systems.mp4.asset.json";
+import { ArrowDown } from "lucide-react";
 import { SelectedResearch } from "@/components/research/selected-research";
 import { AboutSection } from "@/components/about/about-section";
 import { EducationSection } from "@/components/education/education-section";
 import { HonorsSection } from "@/components/honors/honors-section";
-
-const SOCIAL_LINKS = [
-  { label: "Google Scholar", href: "https://scholar.google.com/citations?user=J05bU5YAAAAJ&hl=en" },
-  { label: "GitHub", href: "https://github.com/gauravkumar62024" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/gaurav-kumar-31b2b3162/" },
-  { label: "X / Twitter", href: "#" },
-];
+import { TalksSection } from "@/components/talks/talks-section";
+import { ContactFooter } from "@/components/footer/contact-footer";
+import { SiteNav } from "@/components/navigation/site-nav";
+import { CV_FILENAME, CV_HREF, SOCIAL_LINKS, publicAsset, scrollToSection } from "@/lib/site-links";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -62,16 +58,20 @@ function IstClock() {
 function Index() {
   return (
     <>
-      <main className="relative min-h-screen overflow-hidden bg-background pb-[480px] text-foreground lg:pb-0">
+      <SiteNav />
+      <main
+        id="hero"
+        className="relative min-h-screen overflow-hidden bg-background pb-[480px] text-foreground lg:pb-0"
+      >
         {/* column guides */}
         <div className="pointer-events-none absolute inset-y-0 left-[26%] hidden w-px bg-border lg:block" />
         <div className="pointer-events-none absolute inset-y-0 left-[74%] hidden w-px bg-border lg:block" />
 
         <img
-          src={portrait.url}
+          src={publicAsset("images/hero_section_image.png")}
           alt="Portrait of Gaurav Kumar"
-          width={740}
-          height={918}
+          width={1792}
+          height={2400}
           className="absolute bottom-0 left-1/2 h-[480px] w-auto max-w-none -translate-x-1/2 object-contain mix-blend-multiply lg:h-[100vh]"
         />
 
@@ -113,12 +113,26 @@ function Index() {
           </div>
 
           <div className="mt-8 flex flex-col lg:mt-0">
-            <div className="flex flex-wrap items-center justify-end gap-1.5">
+            <div className="flex flex-wrap items-center justify-end gap-2 pr-14 lg:pr-4 xl:pr-0">
               <a
-                href="#"
-                className="whitespace-nowrap rounded-full border border-border px-7 py-4 text-base tracking-wide transition-colors hover:bg-accent"
+                href="#contact"
+                onClick={(event) => {
+                  event.preventDefault();
+                  scrollToSection("#contact");
+                }}
+                className="whitespace-nowrap rounded-full border border-border px-5 py-3 text-sm tracking-wide transition-colors hover:border-black hover:bg-accent"
               >
                 Get In Touch
+              </a>
+              <a
+                href={CV_HREF}
+                download={CV_FILENAME}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E5E5E5] bg-white px-5 py-3 text-sm tracking-wide text-black transition-colors hover:border-black hover:bg-black hover:text-white"
+              >
+                <span>Download CV</span>
+                <ArrowDown className="size-3.5" />
               </a>
             </div>
             <p className="mt-24 max-w-[280px] leading-relaxed">
@@ -127,18 +141,6 @@ function Index() {
               fact-checking to safety-critical biomedical NLP, I design systems built to earn trust
               where errors aren&rsquo;t an option.
             </p>
-            <div className="mt-8 aspect-[3/2] w-[280px] max-w-full overflow-hidden border border-border bg-background">
-              <video
-                src={aiVideo.url}
-                aria-label="Artificial intelligence systems visualization"
-                className="h-full w-full object-cover"
-                autoPlay
-                muted
-                loop
-                playsInline
-                controls={false}
-              />
-            </div>
           </div>
         </div>
 
@@ -150,6 +152,8 @@ function Index() {
       <SelectedResearch />
       <EducationSection />
       <HonorsSection />
+      <TalksSection />
+      <ContactFooter />
     </>
   );
 }

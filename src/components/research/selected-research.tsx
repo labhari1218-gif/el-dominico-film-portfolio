@@ -1,6 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useMotionValue, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
@@ -144,31 +150,67 @@ function PaperInspector({ paper, handlers }: { paper: Paper; handlers: InsightHa
   );
 }
 
+const AUTO_ADVANCE_MS = 4500;
+
 export function SelectedResearch() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
-  const [pointerInside, setPointerInside] = useState(false);
+  const [stageHovered, setStageHovered] = useState(false);
+  const [inspectorHovered, setInspectorHovered] = useState(false);
   const [focusInside, setFocusInside] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [scrubbing, setScrubbing] = useState(false);
   const autoDirection = useRef<CarouselDirection>(1);
   const [inspecting, setInspecting] = useState(false);
   const [zoomed, setZoomed] = useState(false);
   const [hoveredInsight, setHoveredInsight] = useState<number | null>(null);
   const [pinnedInsight, setPinnedInsight] = useState<number | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const scrubberRef = useRef<HTMLDivElement>(null);
   const lastWheelAt = useRef(0);
   const dragMoved = useRef(false);
+  const scrubMoved = useRef(false);
+  const scrubCleanupRef = useRef<(() => void) | null>(null);
+  const progressMV = useMotionValue(0);
+  const elapsedRef = useRef(0);
+  const activeIndexRef = useRef(activeIndex);
+  activeIndexRef.current = activeIndex;
   const shouldReduceMotion = useReducedMotion();
   const activePaper = papers[activeIndex] ?? papers[0];
   const activeInsight = hoveredInsight ?? pinnedInsight;
-  const autoRunning = playing && !pointerInside && !focusInside && !dragging && !inspecting && !shouldReduceMotion;
+  const autoRunning =
+    playing &&
+    !stageHovered &&
+    !inspectorHovered &&
+    !focusInside &&
+    !dragging &&
+    !scrubbing &&
+    !inspecting &&
+    !shouldReduceMotion;
+
+  const resetProgress = useCallback(() => {
+    elapsedRef.current = 0;
+    progressMV.set(0);
+  }, [progressMV]);
+
+  const selectPaper = useCallback(
+    (index: number) => {
+      const normalized = ((index % papers.length) + papers.length) % papers.length;
+      resetProgress();
+      setActiveIndex(normalized);
+    },
+    [resetProgress],
+  );
 
   const previous = useCallback(() => {
+    resetProgress();
     setActiveIndex((current) => (current - 1 + papers.length) % papers.length);
-  }, []);
+  }, [resetProgress]);
+
   const next = useCallback(() => {
+    resetProgress();
     setActiveIndex((current) => (current + 1) % papers.length);
-  }, []);
+  }, [resetProgress]);
 
   useEffect(() => {
     setHoveredInsight(null);
@@ -176,30 +218,56 @@ export function SelectedResearch() {
   }, [activeIndex]);
 
   useEffect(() => {
+    return () => {
+      scrubCleanupRef.current?.();
+    };
+  }, []);
+
+  useEffect(() => {
     if (!autoRunning) return;
-    const id = window.setInterval(() => {
-      const nextState = advanceCarousel(activeIndex, autoDirection.current, papers.length);
-      autoDirection.current = nextState.direction;
-      setActiveIndex(nextState.index);
-    }, 5500);
-    return () => window.clearInterval(id);
-  }, [activeIndex, autoRunning]);
+    let frameId = 0;
+    let lastTimestamp = performance.now();
+
+    const tick = (now: number) => {
+      const dt = Math.min(100, Math.max(0, now - lastTimestamp));
+      lastTimestamp = now;
+      elapsedRef.current += dt;
+
+      if (elapsedRef.current >= AUTO_ADVANCE_MS) {
+        elapsedRef.current = 0;
+        progressMV.set(0);
+        const nextState = advanceCarousel(
+          activeIndexRef.current,
+          autoDirection.current,
+          papers.length,
+        );
+        autoDirection.current = nextState.direction;
+        setActiveIndex(nextState.index);
+      } else {
+        progressMV.set(elapsedRef.current / AUTO_ADVANCE_MS);
+      }
+
+      frameId = window.requestAnimationFrame(tick);
+    };
+
+    frameId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frameId);
+  }, [autoRunning, progressMV]);
 
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
 
     const handleWheel = (event: WheelEvent) => {
-      const horizontalDelta =
-        Math.abs(event.deltaX) > Math.abs(event.deltaY)
-          ? event.deltaX
-          : event.shiftKey
-            ? event.deltaY
-            : 0;
+      if (event.ctrlKey) return;
+      const isHorizontalSwipe =
+        Math.abs(event.deltaX) > 20 && Math.abs(event.deltaX) > Math.abs(event.deltaY);
+      const isShiftWheel = event.shiftKey && Math.abs(event.deltaY) > 20;
 
-      if (horizontalDelta === 0) return;
+      if (!isHorizontalSwipe && !isShiftWheel) return;
+
       event.preventDefault();
-      if (Math.abs(horizontalDelta) < 12) return;
+      const horizontalDelta = isHorizontalSwipe ? event.deltaX : event.deltaY;
 
       const now = Date.now();
       if (now - lastWheelAt.current < 350) return;
@@ -211,6 +279,59 @@ export function SelectedResearch() {
     stage.addEventListener("wheel", handleWheel, { passive: false });
     return () => stage.removeEventListener("wheel", handleWheel);
   }, [next, previous]);
+
+  const indexFromClientX = useCallback((clientX: number) => {
+    if (!Number.isFinite(clientX)) return null;
+    const el = scrubberRef.current;
+    if (!el) return null;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0) return null;
+    const ratio = Math.max(0, Math.min(0.999999, (clientX - rect.left) / rect.width));
+    return Math.floor(ratio * papers.length);
+  }, []);
+
+  const handleScrubberPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (!Number.isFinite(event.clientX)) return;
+    scrubCleanupRef.current?.();
+
+    const startX = event.clientX;
+    scrubMoved.current = false;
+
+    const onPointerMove = (moveEvent: PointerEvent) => {
+      if (!Number.isFinite(moveEvent.clientX)) return;
+      if (!scrubMoved.current && Math.abs(moveEvent.clientX - startX) <= 6) return;
+      if (!scrubMoved.current) {
+        scrubMoved.current = true;
+        setScrubbing(true);
+      }
+      const targetIndex = indexFromClientX(moveEvent.clientX);
+      if (targetIndex !== null) {
+        if (targetIndex !== activeIndexRef.current) selectPaper(targetIndex);
+        else resetProgress();
+      }
+    };
+
+    const cleanup = () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
+      scrubCleanupRef.current = null;
+    };
+
+    const onPointerUp = () => {
+      cleanup();
+      setScrubbing(false);
+      window.setTimeout(() => {
+        scrubMoved.current = false;
+      }, 60);
+    };
+
+    scrubCleanupRef.current = cleanup;
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
+  };
 
   const openInspector = () => {
     setZoomed(false);
@@ -231,11 +352,16 @@ export function SelectedResearch() {
 
   return (
     <section
+      id="research"
       aria-labelledby="research-heading"
-      onPointerEnter={(event) => { if (event.pointerType !== "touch") setPointerInside(true); }}
-      onPointerLeave={() => setPointerInside(false)}
       onFocusCapture={(event) => {
-        if (event.target.matches(":focus-visible")) setFocusInside(true);
+        try {
+          if (event.target instanceof Element && event.target.matches(":focus-visible")) {
+            setFocusInside(true);
+          }
+        } catch {
+          // Ignore unsupported selector edge cases in test environments
+        }
       }}
       onBlurCapture={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setFocusInside(false);
@@ -266,6 +392,13 @@ export function SelectedResearch() {
             aria-roledescription="carousel"
             aria-label="Research papers"
             tabIndex={0}
+            onPointerEnter={(event) => {
+              if (event.pointerType !== "touch") setStageHovered(true);
+            }}
+            onPointerLeave={() => setStageHovered(false)}
+            onPointerDown={() => {
+              dragMoved.current = false;
+            }}
             drag="x"
             dragConstraints={{ left: 0, right: 0 }}
             dragElastic={0.08}
@@ -304,7 +437,8 @@ export function SelectedResearch() {
               const distance = Math.abs(offset);
               const isActive = offset === 0;
               const isVisible = distance <= 2;
-              const opacity = inspecting && !isActive ? 0 : isActive ? 1 : distance === 1 ? 0.65 : 0.35;
+              const opacity =
+                inspecting && !isActive ? 0 : isActive ? 1 : distance === 1 ? 0.65 : 0.35;
               const scale = isActive ? 1 : distance === 1 ? 0.82 : 0.66;
               const blur = isActive ? 0 : distance === 1 ? 1.5 : 4;
 
@@ -318,7 +452,7 @@ export function SelectedResearch() {
                   onClick={() => {
                     if (dragMoved.current) return;
                     if (isActive) openInspector();
-                    else setActiveIndex(index);
+                    else selectPaper(index);
                   }}
                   initial={false}
                   animate={{
@@ -360,35 +494,51 @@ export function SelectedResearch() {
             >
               <ArrowLeft />
             </Button>
-            <div className="flex min-w-0 flex-1 items-end gap-1 md:gap-2">
+            <div
+              ref={scrubberRef}
+              role="group"
+              aria-label="Paper timeline scrubber"
+              onPointerDown={handleScrubberPointerDown}
+              className="flex min-w-0 flex-1 cursor-ew-resize touch-none items-end gap-1.5 select-none md:gap-2"
+            >
               {papers.map((paper, index) => {
                 const isActive = index === activeIndex;
                 return (
                   <button
                     key={paper.shortTitle}
                     type="button"
-                    onClick={() => setActiveIndex(index)}
+                    onClick={() => {
+                      if (scrubMoved.current) return;
+                      selectPaper(index);
+                    }}
                     aria-label={`Show paper ${index + 1}: ${paper.shortTitle}`}
                     aria-current={isActive ? "true" : undefined}
-                    className={`min-w-0 pt-0 text-left font-mono text-[9px] uppercase transition-all md:text-[10px] ${
-                      isActive ? "flex-1" : "w-6 shrink-0 md:w-7"
+                    className={`group min-w-0 cursor-pointer py-1 text-left font-mono text-[9px] uppercase transition-all md:text-[10px] ${
+                      isActive
+                        ? "flex-1 text-black"
+                        : "w-6 shrink-0 text-[#666666] hover:text-black md:w-7"
                     }`}
                   >
-                    <span className="relative mb-2 block h-px bg-research-border">
+                    <span className="relative mb-2 block h-[2px] w-full overflow-hidden bg-[#E5E5E5]">
                       {isActive && (
                         <motion.span
-                          key={`${activeIndex}-${autoRunning}`}
-                          className="absolute inset-0 origin-left bg-foreground"
-                          initial={{ scaleX: 0 }}
-                          animate={{ scaleX: 1 }}
-                          transition={{ duration: autoRunning ? 5.5 : 0.25 }}
+                          className="absolute inset-0 origin-left bg-black"
+                          style={{ scaleX: shouldReduceMotion ? 1 : progressMV }}
                         />
                       )}
                     </span>
                     <span className="flex items-baseline gap-2 whitespace-nowrap">
-                      {String(index + 1).padStart(2, "0")}
+                      <span
+                        className={
+                          isActive
+                            ? "font-medium text-black"
+                            : "text-[#666666] group-hover:text-black"
+                        }
+                      >
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
                       {isActive && (
-                        <span className="hidden truncate normal-case text-research-muted md:inline">
+                        <span className="truncate normal-case text-[#666666]">
                           {paper.shortTitle}
                         </span>
                       )}
@@ -419,7 +569,13 @@ export function SelectedResearch() {
           </div>
         </div>
 
-        <aside className="min-w-0 border-t border-research-border px-6 py-12 md:px-10 lg:border-l lg:border-t-0 lg:px-8 lg:py-20 xl:pr-[6.5vw]">
+        <aside
+          onPointerEnter={(event) => {
+            if (event.pointerType !== "touch") setInspectorHovered(true);
+          }}
+          onPointerLeave={() => setInspectorHovered(false)}
+          className="min-w-0 border-t border-research-border px-6 py-12 md:px-10 lg:border-l lg:border-t-0 lg:px-8 lg:py-20 xl:pr-[6.5vw]"
+        >
           <PaperInspector paper={activePaper} handlers={insightHandlers} />
         </aside>
       </div>

@@ -1,6 +1,6 @@
 import { motion, MotionConfig } from "framer-motion";
-import photo from "@/assets/conference-discussion.png.asset.json";
 import { profileFacts, researchMethods } from "./about-content";
+import { publicAsset } from "@/lib/site-links";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 20 },
@@ -16,7 +16,10 @@ export function AboutSection() {
         className="border-t border-research-border bg-background px-6 py-16 text-foreground lg:px-[6.5%] lg:py-24"
       >
         <header className="mb-10 border-b border-research-border pb-6 lg:mb-14">
-          <h2 id="about-heading" className="font-display text-4xl uppercase leading-none md:text-5xl">
+          <h2
+            id="about-heading"
+            className="font-display text-4xl uppercase leading-none md:text-5xl"
+          >
             About
           </h2>
         </header>
@@ -29,7 +32,7 @@ export function AboutSection() {
         >
           <div className="group self-start overflow-hidden border border-research-border">
             <img
-              src={photo.url}
+              src={publicAsset("images/conference-discussion.png")}
               alt="Gaurav Kumar presenting his research poster at a conference"
               loading="lazy"
               className="aspect-[3/2] w-full object-cover transition-transform duration-700 group-hover:scale-[1.02] motion-reduce:transform-none motion-reduce:transition-none"
