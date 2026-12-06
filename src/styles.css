@@ -44,6 +44,7 @@
   --color-research-preview: var(--research-preview);
   --color-research-border: var(--research-border);
   --color-research-muted: var(--research-muted);
+  --color-education-secondary: var(--education-secondary);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -79,6 +80,8 @@
 }
 
 :root {
+  --education-secondary: oklch(0.5103 0 0);
+  --education-number: oklch(0.8452 0 0);
   --research-preview: oklch(0.9851 0 0);
   --research-border: oklch(0.9219 0 0);
   --research-muted: oklch(0.46 0 0);
@@ -119,6 +122,8 @@
 }
 
 .dark {
+  --education-secondary: oklch(0.75 0 0);
+  --education-number: oklch(0.45 0 0);
   --research-preview: oklch(0.9851 0 0);
   --research-border: oklch(0.45 0 0);
   --research-muted: oklch(0.75 0 0);
@@ -170,6 +175,28 @@
 }
 
 /* Giant title: inverts against the portrait */
+.education-row {
+  border-color: var(--research-border);
+  transition: border-color 300ms ease;
+}
+
+.education-number {
+  color: var(--education-number);
+  transition: color 300ms ease;
+}
+
+.education-row[data-centered="true"], .education-row:hover {
+  border-color: var(--foreground);
+}
+
+.education-row[data-centered="true"] .education-number, .education-row:hover .education-number {
+  color: var(--foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .education-row, .education-number { transition: none; }
+}
+
 .title-split {
   color: white;
   mix-blend-mode: difference;

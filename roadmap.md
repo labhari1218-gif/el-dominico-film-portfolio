@@ -12,3 +12,6 @@
 - [x] Move About above Research and standardize both section headings.
 - [x] Add horizontal trackpad navigation and Framer Motion drag gestures.
 - [x] Verify all existing carousel controls and desktop/mobile layouts still work.
+- [x] Add Education and Teaching below Research with the supplied academic and course details.
+- [x] Add the pinned robot, numbered-row reveal and center/hover highlights.
+- [x] Verify desktop pinning, phone layout, and academic data.
