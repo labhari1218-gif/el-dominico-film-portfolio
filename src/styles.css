@@ -177,7 +177,6 @@
 /* Giant title: inverts against the portrait */
 .education-row {
   border-color: var(--research-border);
-  transition: border-color 300ms ease;
 }
 
 .education-number {
@@ -185,11 +184,7 @@
   transition: color 300ms ease;
 }
 
-.education-row[data-centered="true"], .education-row:hover {
-  border-color: var(--foreground);
-}
-
-.education-row[data-centered="true"] .education-number, .education-row:hover .education-number {
+.education-row[data-centered="true"] .education-number {
   color: var(--foreground);
 }
 

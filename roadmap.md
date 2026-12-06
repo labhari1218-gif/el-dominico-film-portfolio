@@ -15,3 +15,6 @@
 - [x] Add Education and Teaching below Research with the supplied academic and course details.
 - [x] Add the pinned robot, numbered-row reveal and center/hover highlights.
 - [x] Verify desktop pinning, phone layout, and academic data.
+- [x] Refine Education and Teaching type scale and enlarge the robot to the viewport edge.
+- [x] Add scroll-linked robot drift, entrance, and active-row spotlight hairlines.
+- [x] Verify scrolling, reduced-motion behavior, and desktop/phone layouts.
